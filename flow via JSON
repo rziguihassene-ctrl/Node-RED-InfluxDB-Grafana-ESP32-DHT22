@@ -1,0 +1,38 @@
+[
+  {
+    "id": "aedes-1",
+    "type": "aedes broker",
+    "name": "MQTT Broker Local",
+    "mqtt_port": 1883
+  },
+  {
+    "id": "mqtt-in-1",
+    "type": "mqtt in",
+    "name": "DHT22 Data",
+    "topic": "iot/dht22",
+    "qos": "0",
+    "datatype": "auto"
+  },
+  {
+    "id": "json-1",
+    "type": "json",
+    "name": "Parse JSON"
+  },
+  {
+    "id": "func-1",
+    "type": "function",
+    "name": "Format InfluxDB",
+    "func": "const d = msg.payload;\nmsg.payload = [{\n  measurement: 'dht22',\n  tags: { device: d.device },\n  fields: {\n    temperature: parseFloat(d.temperature),\n    humidity: parseFloat(d.humidity)\n  }\n}];\nreturn msg;"
+  },
+  {
+    "id": "influx-out-1",
+    "type": "influxdb out",
+    "name": "InfluxDB Cloud",
+    "measurement": "dht22"
+  },
+  {
+    "id": "debug-1",
+    "type": "debug",
+    "name": "Console"
+  }
+]
